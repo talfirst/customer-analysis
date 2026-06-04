@@ -175,7 +175,7 @@
     .card-badge.pos{background:var(--green-bg);color:var(--green)}
     .card-badge.neg{background:var(--red-bg);color:var(--red)}
     .card-badge.neu{background:var(--blue-light);color:var(--blue)}
-    .chart-wrap{position:relative}
+    .chart-wrap{position:relative;overflow:hidden}
     .chart-wrap.tall{height:275px}
     .chart-wrap.med{height:215px}
     .chart-empty{display:flex;align-items:center;justify-content:center;height:215px;color:var(--muted);font-size:.8rem}
@@ -1242,7 +1242,7 @@ const PALETTE=['#0077C5','#008CDD','#40A9E0','#7DC3E8','#AAD8F5','#D1EAF9'];
 
 function mkChart(id, cfg) { if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id).getContext('2d'),cfg); }
 function axes(yFmt=v=>fmt(v,true)) {
-  return { x:{grid:{display:false},ticks:{font:{size:10},color:MUTED}}, y:{grid:{color:'#F5F7FA'},ticks:{callback:yFmt,font:{size:10},color:MUTED}} };
+  return { x:{grid:{display:false},ticks:{font:{size:9},color:MUTED,maxRotation:45,minRotation:0,autoSkip:true}}, y:{grid:{color:'#F5F7FA'},ticks:{callback:yFmt,font:{size:10},color:MUTED}} };
 }
 
 function renderChartMonthly(monthly, isAppMode, metricLabel='Messages') {
