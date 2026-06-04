@@ -283,8 +283,9 @@
       .platform-grid{grid-template-columns:repeat(4,1fr)!important}
       tr{page-break-inside:avoid}
       .print-footer{display:block!important}
-      .chart-wrap.tall{height:200px}
-      .chart-wrap.med{height:160px}
+      .chart-wrap.tall{height:200px;overflow:hidden}
+      .chart-wrap.med{height:160px;overflow:hidden}
+      canvas{max-width:100%!important}
       .dash-title h2{font-size:1rem}
       /* Prevent KPI values from overflowing narrow cards */
       .kpi-val{font-size:1.1rem!important;word-break:break-word;overflow-wrap:anywhere}
