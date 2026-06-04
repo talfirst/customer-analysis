@@ -768,7 +768,8 @@ function processTabular(rows, fileName='') {
   if (cols.msgCol<0 && dataRows.length>0) {
     for (let i=0; i<headers.length; i++) {
       if (i!==cols.dateCol && i!==cols.appCol && i!==cols.monthCol) {
-        if (numFromCell(dataRows[0][i])>0) { cols.msgCol=i; break; }
+        const raw=String(dataRows[0][i]??'').trim().replace(/[$€£¥,\s]/g,'');
+        if (raw!==''&&!isNaN(Number(raw))) { cols.msgCol=i; break; }
       }
     }
   }
