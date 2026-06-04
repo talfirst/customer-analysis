@@ -286,6 +286,16 @@
       .chart-wrap.tall{height:200px}
       .chart-wrap.med{height:160px}
       .dash-title h2{font-size:1rem}
+      /* Prevent KPI values from overflowing narrow cards */
+      .kpi-val{font-size:1.1rem!important;word-break:break-word;overflow-wrap:anywhere}
+      /* Tables: overflow-x:auto clips in print — use visible + let text wrap */
+      .table-card{overflow:visible!important}
+      table{table-layout:auto;width:100%}
+      th{white-space:normal!important;font-size:.6rem}
+      td{font-size:.75rem;word-break:break-word;overflow-wrap:anywhere}
+      /* Share bar takes too much space in print — hide it, keep the % */
+      .share-bar-bg{display:none}
+      .share-cell{min-width:unset!important}
     }
   </style>
 </head>
