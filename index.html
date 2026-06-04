@@ -175,7 +175,7 @@
     .card-badge.pos{background:var(--green-bg);color:var(--green)}
     .card-badge.neg{background:var(--red-bg);color:var(--red)}
     .card-badge.neu{background:var(--blue-light);color:var(--blue)}
-    .chart-wrap{position:relative;overflow:hidden}
+    .chart-wrap{position:relative}
     .chart-wrap.tall{height:275px}
     .chart-wrap.med{height:215px}
     .chart-empty{display:flex;align-items:center;justify-content:center;height:215px;color:var(--muted);font-size:.8rem}
@@ -277,10 +277,8 @@
       .exec-banner{background:#0077C5!important}
       .kpi-card,.chart-card,.table-card,.insights-card,.platform-card,.exec-summary{box-shadow:none!important;border:1px solid var(--border)}
       .kpi-grid{grid-template-columns:repeat(3,1fr)!important}
-      .charts-grid{grid-template-columns:1fr 1fr!important;page-break-inside:avoid}
+      .charts-grid{grid-template-columns:2fr 1fr!important;page-break-inside:avoid}
       .charts-row2{grid-template-columns:1fr 1fr!important;page-break-inside:avoid}
-      /* Clip any chart overflow at the card boundary */
-      .chart-card{overflow:hidden!important}
       .insights-grid{grid-template-columns:repeat(2,1fr)!important}
       .platform-grid{grid-template-columns:repeat(4,1fr)!important}
       tr{page-break-inside:avoid}
@@ -1241,7 +1239,7 @@ const PALETTE=['#0077C5','#008CDD','#40A9E0','#7DC3E8','#AAD8F5','#D1EAF9'];
 
 function mkChart(id, cfg) { if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id).getContext('2d'),cfg); }
 function axes(yFmt=v=>fmt(v,true)) {
-  return { x:{grid:{display:false},ticks:{font:{size:9},color:MUTED,maxRotation:45,minRotation:0,autoSkip:true}}, y:{grid:{color:'#F5F7FA'},ticks:{callback:yFmt,font:{size:10},color:MUTED}} };
+  return { x:{grid:{display:false},ticks:{font:{size:10},color:MUTED}}, y:{grid:{color:'#F5F7FA'},ticks:{callback:yFmt,font:{size:10},color:MUTED}} };
 }
 
 function renderChartMonthly(monthly, isAppMode, metricLabel='Messages') {
@@ -1610,23 +1608,12 @@ function renderBizGroups(bizGroups, hasBizGroups, totalMessages, ml) {
 }
 
 // ── PDF download ──────────────────────────────────────────────────────────────
-const DL_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-4-4h2.5V3h3v5H12L8 12zm-5 2h10v1.5H3V14z"/></svg> Download PDF';
-function resizeAllCharts() {
-  Object.values(charts).forEach(c => {
-    try { c.resize(); c.update('none'); } catch(_){}
-  });
-}
 function downloadPDF() {
   const btn=document.querySelector('.btn-dl');
   btn.textContent='Preparing…'; btn.disabled=true;
-  window.print();
+  setTimeout(()=>{ window.print(); btn.innerHTML='<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-4-4h2.5V3h3v5H12L8 12zm-5 2h10v1.5H3V14z"/></svg> Download PDF'; btn.disabled=false; },150);
 }
-window.onbeforeprint=()=>{ resizeAllCharts(); };
-window.onafterprint=()=>{
-  resizeAllCharts();
-  const btn=document.querySelector('.btn-dl');
-  if(btn){btn.innerHTML=DL_ICON; btn.disabled=false;}
-};
+window.onafterprint=()=>{ const btn=document.querySelector('.btn-dl'); if(btn){btn.innerHTML='<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-4-4h2.5V3h3v5H12L8 12zm-5 2h10v1.5H3V14z"/></svg> Download PDF'; btn.disabled=false;} };
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
 function getMetricLabel(headerName, fileName) {
