@@ -277,8 +277,11 @@
       .exec-banner{background:#0077C5!important}
       .kpi-card,.chart-card,.table-card,.insights-card,.platform-card,.exec-summary{box-shadow:none!important;border:1px solid var(--border)}
       .kpi-grid{grid-template-columns:repeat(3,1fr)!important}
-      .charts-grid{grid-template-columns:2fr 1fr!important;page-break-inside:avoid}
+      .charts-grid{grid-template-columns:1fr 1fr!important;page-break-inside:avoid}
       .charts-row2{grid-template-columns:1fr 1fr!important;page-break-inside:avoid}
+      /* Canvas elements must scale down to fit their print column */
+      canvas{max-width:100%!important;height:auto!important}
+      .chart-wrap{overflow:visible!important}
       .insights-grid{grid-template-columns:repeat(2,1fr)!important}
       .platform-grid{grid-template-columns:repeat(4,1fr)!important}
       tr{page-break-inside:avoid}
