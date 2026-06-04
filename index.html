@@ -1611,16 +1611,19 @@ function renderBizGroups(bizGroups, hasBizGroups, totalMessages, ml) {
 
 // ── PDF download ──────────────────────────────────────────────────────────────
 const DL_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-4-4h2.5V3h3v5H12L8 12zm-5 2h10v1.5H3V14z"/></svg> Download PDF';
-function resizeAllCharts() { Object.values(charts).forEach(c => { try { c.resize(); } catch(_){} }); }
+function resizeAllCharts() {
+  Object.values(charts).forEach(c => {
+    try { c.resize(); c.update('none'); } catch(_){}
+  });
+}
 function downloadPDF() {
   const btn=document.querySelector('.btn-dl');
   btn.textContent='Preparing…'; btn.disabled=true;
-  // Let print CSS apply, resize charts to print dimensions, then print
-  setTimeout(()=>{ resizeAllCharts(); setTimeout(()=>{ window.print(); },100); },150);
+  window.print();
 }
 window.onbeforeprint=()=>{ resizeAllCharts(); };
 window.onafterprint=()=>{
-  resizeAllCharts(); // restore to screen dimensions
+  resizeAllCharts();
   const btn=document.querySelector('.btn-dl');
   if(btn){btn.innerHTML=DL_ICON; btn.disabled=false;}
 };
