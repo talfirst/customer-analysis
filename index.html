@@ -556,7 +556,7 @@
         <button class="filter-reset-btn" onclick="resetAppFilters()">✕ Clear filters</button>
       </div>
       <table id="tbl-apps-table">
-        <thead id="tbl-apps-head"><tr><th>Application</th><th>Environment</th><th>Workers</th><th>vCores</th><th>Avg Daily Flows</th><th>Avg Monthly Msgs</th><th>Total Messages</th><th>Share</th></tr></thead>
+        <thead id="tbl-apps-head"><tr><th>Application</th><th>Environment</th><th>Workers</th><th>vCores</th><th>Max Daily Flows</th><th>Avg Monthly Msgs</th><th>Total Messages</th><th>Share</th></tr></thead>
         <tbody id="tbl-apps"></tbody>
       </table>
     </div>
@@ -837,6 +837,8 @@ function processAppRows(rows, cols, metricLabel='Messages') {
     const vcorePerW  = cols.vcorePerWorkerCol>=0? parseFloat(row[cols.vcorePerWorkerCol])||0 : null;
     const avgFlows   = cols.flowCol>=0          ? parseFloat(row[cols.flowCol])||0         : null;
     const maxFlows   = cols.maxFlowCol>=0       ? parseFloat(row[cols.maxFlowCol])||0      : null;
+    // Flow metric = daily max (matches internal report); fall back to avg if report has no max column
+    const flows      = maxFlows!=null ? maxFlows : avgFlows;
     const env        = cols.envCol>=0           ? String(row[cols.envCol]??'').trim()      : '';
     const months     = cols.monthsCol>=0        ? parseInt(row[cols.monthsCol])||0         : null;
     const avgMonthly = cols.avgMonthlyMsgCol>=0 ? numFromCell(row[cols.avgMonthlyMsgCol])  : null;
@@ -845,17 +847,17 @@ function processAppRows(rows, cols, metricLabel='Messages') {
     const runtime    = cols.runtimeCol>=0       ? String(row[cols.runtimeCol]??'').trim()  : '';
     const region     = cols.regionCol>=0        ? String(row[cols.regionCol]??'').trim()   : '';
     const bizGroup   = cols.bizGroupCol>=0      ? String(row[cols.bizGroupCol]??'').trim() : '';
-    apps.push({ name, vcores, workers, vcorePerW, avgFlows, maxFlows, messages:msgs, env, months, avgMonthly, avgDaily, deployModel, runtime, region, bizGroup });
+    apps.push({ name, vcores, workers, vcorePerW, avgFlows, maxFlows, flows, messages:msgs, env, months, avgMonthly, avgDaily, deployModel, runtime, region, bizGroup });
     totalMessages += msgs;
     if (vcores!=null)   totalVCores    += vcores;
     if (workers!=null)  totalWorkers   += workers;
-    if (avgFlows!=null) totalAvgFlows  += avgFlows;
+    if (flows!=null) totalAvgFlows  += flows;
     // Accumulate BG aggregates
     const bgKey = bizGroup || '(ungrouped)';
     if (!bizGroupMap[bgKey]) bizGroupMap[bgKey] = { name:bgKey, apps:0, messages:0, flows:0, vcores:0 };
     bizGroupMap[bgKey].apps++;
     bizGroupMap[bgKey].messages += msgs;
-    bizGroupMap[bgKey].flows    += (avgFlows || 0);
+    bizGroupMap[bgKey].flows    += (flows || 0);
     bizGroupMap[bgKey].vcores   += (vcores  || 0);
   }
   if (!apps.length) throw new Error('No valid app rows found.');
@@ -1516,7 +1518,7 @@ function renderTableApps(apps, total, bizGroups, hasBizGroups) {
   const head = document.getElementById('tbl-apps-head');
   if (head) {
     const bgTh = hasBizGroups ? '<th>Business Group</th>' : '';
-    head.innerHTML = `<tr><th>Application</th>${bgTh}<th>Environment</th><th>Workers</th><th>vCores</th><th>Avg Daily Flows</th><th>Avg Monthly Msgs</th><th>Total Messages</th><th>Share</th></tr>`;
+    head.innerHTML = `<tr><th>Application</th>${bgTh}<th>Environment</th><th>Workers</th><th>vCores</th><th>Max Daily Flows</th><th>Avg Monthly Msgs</th><th>Total Messages</th><th>Share</th></tr>`;
   }
 
   // Wire all filter inputs — safe to re-wire on each load
@@ -1573,7 +1575,7 @@ function applyAppFilters() {
           <td>${envBadge}</td>
           <td>${a.workers!=null?a.workers:'—'}</td>
           <td>${a.vcores!=null?a.vcores:'—'}</td>
-          <td>${a.avgFlows!=null?a.avgFlows.toFixed(1):'—'}</td>
+          <td>${a.flows!=null?a.flows.toFixed(1):'—'}</td>
           <td>${a.avgMonthly!=null?fmtFull(a.avgMonthly):'—'}</td>
           <td>${fmtFull(a.messages)}</td>
           <td>${a.pct||'—'}</td>
